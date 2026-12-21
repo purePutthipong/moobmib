@@ -73,7 +73,7 @@ p{margin:0}.s{font-size:15px;color:#55524e;margin-top:8px}
 {
 const $=id=>document.getElementById(id);
 // ตัวนับคนเข้า: ใส่รหัส G-... จาก Google Analytics ตรงนี้ (ว่าง = ไม่นับ)
-const GA_ID='';
+const GA_ID='G-Y13QZDF58L';
 let counting=false;const seen=new Set();
 const track=(name,data={},once=false)=>{if(!counting||(once&&seen.has(name)))return;seen.add(name);window.gtag('event',name,data)};
 {
