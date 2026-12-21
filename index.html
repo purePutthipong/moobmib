@@ -39,6 +39,7 @@ i{flex:none;width:16px;height:16px;border-radius:50%;box-shadow:inset 0 0 0 1px 
 .pic{padding:0;width:100%;height:auto;min-height:0;aspect-ratio:1;border-radius:12px;overflow:hidden}
 .pic img{width:100%;height:100%;display:block}
 .up{min-height:0;padding:4px;justify-content:center;text-align:center;font-size:16px;line-height:1.2;border-radius:12px;border-style:dashed;border-color:#77736e;position:relative}
+.up.has{background:center/cover;color:#fff;border-style:solid}
 .up input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:16px;width:100%}
 :focus-visible,.up:focus-within{outline:3px solid #1b62d6;outline-offset:2px}
 p{margin:0}.s{font-size:15px;color:#55524e;margin-top:8px}
@@ -93,7 +94,7 @@ const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const st={pic:'cat',skin:'yellow',back:'front',...(window.claude?.hot?.data||{})};
 
 $('pics').innerHTML=PICS.map(([k,n])=>`<button type="button" class="pic" data-pic="${k}" aria-label="${n}"><img src="pic/${k}.png" alt=""></button>`).join('')+
-  '<label class="up" id="up"><span>ใส่รูป<br>ของฉัน</span><input id="file" type="file" accept="image/jpeg,image/png,image/webp"></label>';
+  '<label class="up" id="up"><span>ใส่รูป<br>ของฉัน</span><input id="file" type="file" accept="image/*"></label>';
 $('skins').innerHTML=Object.entries(SKINS).map(([k,v])=>`<button type="button" data-skin="${k}"><i style="background:${v[1]}"></i>${v[0]}</button>`).join('');
 $('backs').innerHTML=Object.entries(BACKS).map(([k,n])=>`<button type="button" data-back="${k}">${n}</button>`).join('');
 
@@ -114,7 +115,7 @@ function toEpd(src,w,h){
   const s=Math.min(w,h),x0=(w-s)/2,y0=(h-s)*.35;          // รูปแนวตั้งมักมีหน้าอยู่ค่อนไปทางบน
   let c=document.createElement('canvas'),z=Math.max(200,Math.min(1600,s));c.width=c.height=z;c.getContext('2d').drawImage(src,x0,y0,s,s,0,0,z,z);
   while(z>200){const n=Math.max(200,Math.floor(z/2)),d=document.createElement('canvas');d.width=d.height=n;const q=d.getContext('2d');q.imageSmoothingQuality='high';q.drawImage(c,0,0,n,n);c=d;z=n}
-  const x=c.getContext('2d'),D=x.getImageData(0,0,200,200).data,N=40000,a=new Float32Array(N*3);
+  const x=c.getContext('2d'),D=x.getImageData(0,0,200,200).data;if(!D.some(q=>q))throw Error('blank');const N=40000,a=new Float32Array(N*3);
   for(let k=0;k<3;k++){const H=new Uint32Array(256);for(let i=0;i<N;i++)H[D[i*4+k]]++;let lo=0,hi=255,t=0;while((t+=H[lo])<N*.01&&lo<255)lo++;t=0;while((t+=H[hi])<N*.01&&hi>0)hi--;
     const r=hi>lo?255/(hi-lo):1;for(let i=0;i<N;i++)a[i*3+k]=hi>lo?Math.min(255,Math.max(0,(D[i*4+k]-lo)*r)):D[i*4+k]}
   const lum=i=>.3*a[i*3]+.59*a[i*3+1]+.11*a[i*3+2];
@@ -131,13 +132,23 @@ function toEpd(src,w,h){
     for(const[dx,dy,q]of[[1,0,7],[-1,1,3],[0,1,5],[1,1,1]])if(X+dx>=0&&X+dx<200&&Y+dy<200)for(let k=0;k<3;k++)a[((Y+dy)*200+X+dx)*3+k]+=(v[k]-P[best][k])*.95*q/16}
   g.putImageData(out,0,0);
 }
-$('file').addEventListener('change',e=>{
-  const f=e.target.files[0];e.target.value='';if(!f)return;
-  const im=new Image(),u=URL.createObjectURL(f);$('note').textContent='กำลังแปลงรูป';
-  im.onload=()=>{try{toEpd(im,im.naturalWidth,im.naturalHeight);st.pic='own';track('add_own_photo');mark();refresh();turnTo(0);$('note').textContent='นี่คือรูปคุณบนจอ 4 สี รูปอยู่ในเครื่องคุณเท่านั้น ไม่ได้ส่งมาให้เรา'}catch(x){$('note').textContent='แปลงรูปนี้ไม่ได้ ลองรูปอื่นดู'}URL.revokeObjectURL(u)};
-  im.onerror=()=>{$('note').textContent='เปิดรูปนี้ไม่ได้ ลองใช้ไฟล์ JPG หรือ PNG';URL.revokeObjectURL(u)};im.src=u});
+// มือถือบางรุ่นลบไฟล์ชั่วคราวเมื่อเคลียร์ช่องเลือกไฟล์ จึงเคลียร์ตอนกดเลือก และอ่านไฟล์เข้าหน่วยความจำให้จบก่อนแปลง
+const say=t=>{$('note').textContent=t};
+const readFile=f=>new Promise((ok,no)=>{const q=new FileReader();q.onload=()=>ok(new Blob([q.result],{type:f.type}));q.onerror=()=>no(q.error);q.readAsArrayBuffer(f)});
+const decode=b=>new Promise((ok,no)=>{const im=new Image(),u=URL.createObjectURL(b);im.onload=()=>{URL.revokeObjectURL(u);ok(im)};im.onerror=()=>{URL.revokeObjectURL(u);no(Error('decode'))};im.src=u});
+let turn=0;
+$('file').addEventListener('click',e=>{e.target.value=''});
+$('file').addEventListener('change',async e=>{
+  const f=e.target.files[0],me=++turn;if(!f)return;
+  say('กำลังแปลงรูป');let step='read';
+  try{const b=await readFile(f);step='decode';const im=await decode(b);if(me!==turn)return;
+    step='convert';toEpd(im,im.naturalWidth,im.naturalHeight);
+    st.pic='own';$('up').style.backgroundImage=`linear-gradient(#0008,#0008),url(${scr.toDataURL()})`;$('up').classList.add('has');$('up').firstElementChild.innerHTML='เปลี่ยน<br>รูป';
+    mark();refresh();turnTo(0);track('add_own_photo');say('นี่คือรูปคุณบนจอ 4 สี รูปอยู่ในเครื่องคุณเท่านั้น ไม่ได้ส่งมาให้เรา')}
+  catch(x){if(me!==turn)return;console.error(step,x);track('photo_error',{step});
+    say(/hei[cf]/i.test(f.type+f.name)?'เครื่องนี้เปิดรูป HEIC ไม่ได้ ลองแคปหน้าจอรูปนั้นแล้วเลือกภาพที่แคปแทน':'เปิดรูปนี้ไม่ได้ ลองแคปหน้าจอรูปนั้นแล้วเลือกภาพที่แคปแทน')}});
 $('panel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.pic){st.pic=b.dataset.pic;sample(st.pic);turnTo(0);track('pick_picture',{picture:st.pic})}
+  if(b.dataset.pic){turn++;st.pic=b.dataset.pic;sample(st.pic);turnTo(0);track('pick_picture',{picture:st.pic})}
   if(b.dataset.skin){st.skin=b.dataset.skin;track('pick_color',{color:st.skin})}
   if(b.dataset.back){st.back=b.dataset.back;turnTo(Math.PI);track('pick_back',{back:st.back})}
   mark()});
@@ -155,7 +166,7 @@ $('go').addEventListener('click',()=>track('open_survey'));
     geo.setAttribute('normal',new T.BufferAttribute(out,3));return geo};
   const el=$('c'),r=new T.WebGLRenderer({canvas:el,antialias:true,alpha:true});
   r.setPixelRatio(Math.min(devicePixelRatio,2));r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;
-  const s=new T.Scene();s.environment=new T.PMREMGenerator(r).fromScene(new RoomEnvironment(),.04).texture;s.environmentIntensity=.5;
+  const s=new T.Scene();const light=()=>{s.environment=new T.PMREMGenerator(r).fromScene(new RoomEnvironment(),.04).texture};light();s.environmentIntensity=.5;
   const sun=new T.DirectionalLight('#fff',1.5);sun.position.set(-45,70,110);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-45,right:45,top:50,bottom:-40,far:260});sun.shadow.radius=5;sun.shadow.bias=-.0006;sun.shadow.normalBias=.15;s.add(sun);
   const swing=new T.Group(),spin=new T.Group(),hold=new T.Group();swing.position.y=95;spin.position.y=-95;hold.position.z=-3;swing.add(spin);spin.add(hold);s.add(swing);
   const mats={};
@@ -175,6 +186,9 @@ $('go').addEventListener('click',()=>track('open_survey'));
   const fit=()=>{const w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;r.setSize(w,h,false);cam.aspect=w/h;const t=Math.tan(12*Math.PI/180);cam.position.set(0,4,Math.max(39/t,28/t/cam.aspect));cam.lookAt(0,4,0);cam.updateProjectionMatrix();dirty=2};
   const ro=new ResizeObserver(fit);ro.observe(el);fit();
   refresh=()=>{tex.needsUpdate=true;dirty=2};
+  // กลับมาจากหน้าเลือกรูป มือถืออาจทิ้งภาพ 3 มิติไป ต้องวาดใหม่
+  el.addEventListener('webglcontextrestored',()=>{light();refresh()});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
   turnTo=a=>{touched=true;v=0;const k=Math.round((yaw-a)/(2*Math.PI));goal=a+k*2*Math.PI;if(calm){yaw=goal;goal=null}dirty=2};
   $('flip').onclick=()=>turnTo(Math.cos(yaw)>0?Math.PI:0);
   el.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,t:e.timeStamp};track('spin',{},true);touched=true;goal=null;v=0;el.setPointerCapture(e.pointerId)});
