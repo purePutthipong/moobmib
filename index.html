@@ -232,10 +232,10 @@ $('go').addEventListener('click',()=>track('open_survey'));
   for(const n of['pointerup','pointercancel'])el.addEventListener(n,()=>{drag=null;if(calm)v=0});
   el.addEventListener('keydown',e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d){e.preventDefault();touched=true;goal=null;yaw+=d*.25;dirty=2}});
   // เอียงมือถือแล้วพวงกุญแจห้อยตามแรงโน้มถ่วงเหมือนของจริง (iPhone ต้องกดอนุญาตก่อน)
-  let tilt=0;const flip=typeof window.DeviceMotionEvent?.requestPermission==='function'?-1:1;// iPhone รายงานแรงโน้มถ่วงกลับทิศกับ Android
+  let tilt=0;// มุมเอียงของมือถือ หมุนทั้งฉากให้พวงกุญแจห้อยตั้งฉากกับพื้นจริงเสมอ
   const shake=e=>{const q=e.accelerationIncludingGravity;if(!q||q.x==null)return;const hint=$('bar').firstElementChild;if(hint.dataset.t!=='swipe2'){hint.dataset.t='swipe2';hint.textContent=t('swipe2')}
-    if(calm)return;const r=(screen.orientation?.angle??window.orientation??0)*Math.PI/180,x=q.x*flip,y=q.y*flip,sx=x*Math.cos(r)-y*Math.sin(r),sy=x*Math.sin(r)+y*Math.cos(r);
-    const a=Math.max(-.18,Math.min(.18,Math.min(1,Math.hypot(sx,sy)/9.8)*Math.atan2(-sx,sy))),n=tilt+(a-tilt)*.15;if(Math.abs(n-tilt)>1e-4){tilt=n;dirty=2;track('tilt',{},true)}};
+    if(calm)return;const r=(screen.orientation?.angle??window.orientation??0)*Math.PI/180,sx0=q.x*Math.cos(r)-q.y*Math.sin(r),sy0=q.x*Math.sin(r)+q.y*Math.cos(r),u=sy0<0?-1:1,sx=sx0*u,sy=sy0*u;// บางเครื่องรายงานแรงโน้มถ่วงกลับทิศ จึงยึดให้ถือตั้งตรง = บวก
+    const a=Math.max(-.9,Math.min(.9,Math.min(1,Math.hypot(sx,sy)/9.8)*Math.atan2(-sx,sy))),n=tilt+(a-tilt)*.12;if(Math.abs(n-tilt)>1e-4){sv-=(n-tilt)*.008;tilt=n;dirty=2;track('tilt',{},true)}};
   const DM=window.DeviceMotionEvent;
   if(DM&&typeof DM.requestPermission==='function'){$('shake').hidden=false;$('shake').onclick=()=>DM.requestPermission().then(r=>{if(r==='granted')addEventListener('devicemotion',shake)}).catch(console.error).finally(()=>{$('shake').hidden=true})}
   else if(DM)addEventListener('devicemotion',shake);
@@ -244,8 +244,8 @@ $('go').addEventListener('click',()=>track('open_survey'));
     if(!touched&&!calm){yaw=-.5+Math.sin(now/1400)*.45;dirty=2}
     if(goal!==null){const d=goal-yaw;yaw+=d*(1-Math.exp(-dt/130));if(Math.abs(d)<.002){yaw=goal;goal=null}dirty=2}
     else if(!drag&&Math.abs(v)>1e-5){yaw+=v*dt;v*=Math.exp(-dt/420);dirty=2}
-    if(!calm){sv+=(-(sw-tilt)*.00006-(goal===null?v:0)*.0009)*dt;sv*=Math.exp(-dt/500);sw=Math.max(-.25,Math.min(.25,sw+sv*dt));if(Math.abs(sw-tilt)>1e-4||Math.abs(sv)>1e-6)dirty=2}
-    if(dirty<=0)return;dirty--;spin.rotation.y=yaw;swing.rotation.z=sw;s.rotation.x=pitch;r.render(s,cam)};
+    if(!calm){sv+=(-sw*.00006-(goal===null?v:0)*.0009)*dt;sv*=Math.exp(-dt/500);sw=Math.max(-.12,Math.min(.12,sw+sv*dt));if(Math.abs(sw)>1e-4||Math.abs(sv)>1e-6)dirty=2}
+    if(dirty<=0)return;dirty--;spin.rotation.y=yaw;swing.rotation.z=sw;s.rotation.x=pitch;s.rotation.z=tilt;r.render(s,cam)};
   requestAnimationFrame(loop);
 }catch(x){msgKey='no3d';const m=$('msg');if(m)m.textContent=t('no3d');console.error(x)}})();
 }
