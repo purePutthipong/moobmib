@@ -47,6 +47,16 @@ p{margin:0}.s{font-size:15px;color:#55524e;margin-top:8px}
 #go small{display:block;font-size:15px;font-weight:400;opacity:.75}
 #go{display:block;text-align:center;background:var(--ink);color:#fff;text-decoration:none;font-weight:500;font-size:19px;padding:14px 20px;border-radius:16px}
 #ask{position:fixed;z-index:5;left:12px;right:12px;bottom:12px;max-width:520px;margin-inline:auto;background:#fff;border:2px solid var(--ink);border-radius:16px;padding:14px 16px;font-size:15px;line-height:1.4}#ask[hidden]{display:none}#ask .row{margin-top:10px}#ask button{flex:1;justify-content:center;border-color:var(--ink)}
+#edit{margin-top:10px;font-size:16px}#edit[hidden]{display:none}
+#ed{width:min(94vw,400px);max-height:96svh;overflow:auto;border:2px solid var(--ink);border-radius:20px;padding:16px 18px;color:var(--ink)}#ed::backdrop{background:#0009}
+#ed h2{margin:0;font-size:22px;line-height:1.2;font-weight:600}
+#cv,#pv{position:static;inset:auto;display:block}
+#cv{width:min(100%,44svh);height:auto;aspect-ratio:1;margin:10px auto 12px;border-radius:14px;touch-action:none}
+#edRow{display:grid;grid-template-columns:88px minmax(0,1fr);gap:14px;align-items:center}
+#pv{width:88px;height:88px;border-radius:6px;image-rendering:pixelated;background:#deded6}#edRow .s{margin:4px 0 0;font-size:13px;text-align:center}
+#edRow label{display:grid;font-size:15px}#ed input[type=range]{width:100%;min-height:32px;margin:0;accent-color:var(--ink)}
+@media(max-height:700px){#cv{width:min(100%,36svh)}}
+#ed .row{margin-top:14px}#ed .row button{flex:1;justify-content:center}#edOk{background:var(--ink);color:#fff;border-color:var(--ink)}
 @media(min-width:900px){main{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}#stage{height:100svh}header{left:36px;top:30px}#lang{right:36px;top:30px}#shake{right:36px;top:74px}h1{font-size:44px}#bar{left:36px;right:36px;bottom:28px}#panel{padding:36px}}
 @media(max-height:560px) and (max-width:899px){#stage{position:relative;height:320px}}
 @media(prefers-reduced-motion:reduce){#stage{transition:none}}
@@ -66,6 +76,7 @@ p{margin:0}.s{font-size:15px;color:#55524e;margin-top:8px}
 <section id="panel">
   <fieldset><legend data-t="pics">รูปบนจอ</legend>
     <div class="row" id="pics"></div>
+    <button id="edit" type="button" data-t="again" hidden>แต่งรูปอีกครั้ง</button>
     <p class="s" id="note" role="status">ลองใส่รูปคุณเองได้ รูปอยู่ในเครื่องคุณเท่านั้น ไม่ได้ส่งมาให้เรา</p></fieldset>
   <fieldset><legend data-t="skins">สีเคส</legend><div class="row" id="skins"></div></fieldset>
   <fieldset><legend data-t="backs">ด้านหลัง</legend><div class="row" id="backs"></div></fieldset>
@@ -73,6 +84,12 @@ p{margin:0}.s{font-size:15px;color:#55524e;margin-top:8px}
   <p class="s" data-t="fine">ภาพนี้เป็นภาพจำลอง ยังไม่ได้ขาย ของจริงกว้างราว 38 มม. สูง 43 มม. ไม่รวมห่วง สีบนจอจริงอาจต่างจากนี้</p></div>
 </section>
 </main>
+<dialog id="ed" aria-labelledby="edT"><h2 id="edT" data-t="edit">แต่งรูป</h2><p class="s" data-t="edHint">ลากเพื่อเลื่อน ถ่างสองนิ้วหรือใช้แถบเพื่อซูม</p>
+  <canvas id="cv" tabindex="0"></canvas>
+  <div id="edRow"><div><canvas id="pv" width="200" height="200" role="img"></canvas><p class="s" data-t="prev">บนจอ 4 สี</p></div>
+    <div><label><span data-t="zoom">ซูม</span><input id="zm" type="range" min="1" max="5" step="0.01" value="1"></label>
+      <label><span data-t="light">ความสว่าง</span><input id="lt" type="range" min="-1" max="1" step="0.05" value="0"></label></div></div>
+  <div class="row"><button id="edNo" type="button" data-t="cancel">ยกเลิก</button><button id="edOk" type="button" data-t="use">ใช้รูปนี้</button></div></dialog>
 <div id="ask" hidden><p data-t="ask">ขอนับคนเข้าหน้านี้ด้วยคุกกี้ของ Google Analytics รูปที่คุณใส่ไม่ถูกส่งไปด้วย</p><div class="row"><button id="yes" type="button" data-t="yes">ได้เลย</button><button id="no" type="button" data-t="no">ไม่เอา</button></div></div>
 <script type="module">
 {
@@ -85,6 +102,7 @@ const TX={th:{title:'ลองหมุนพวงกุญแจมุบม�
   no3d:'เครื่องนี้เปิดภาพ 3 มิติไม่ได้ ลองเปิดด้วยเบราว์เซอร์อื่น หรือกดตอบแบบสอบถามได้เลย',go:'บอกเราหน่อยว่าชอบไหม (6 ข้อ)',
   fine:'ภาพนี้เป็นภาพจำลอง ยังไม่ได้ขาย ของจริงกว้างราว 38 มม. สูง 43 มม. ไม่รวมห่วง สีบนจอจริงอาจต่างจากนี้',
   ask:'ขอนับคนเข้าหน้านี้ด้วยคุกกี้ของ Google Analytics รูปที่คุณใส่ไม่ถูกส่งไปด้วย',yes:'ได้เลย',no:'ไม่เอา',
+  edit:'แต่งรูป',edHint:'ลากเพื่อเลื่อน ถ่างสองนิ้วหรือใช้แถบเพื่อซูม',prev:'บนจอ 4 สี',zoom:'ซูม',light:'ความสว่าง',cancel:'ยกเลิก',use:'ใช้รูปนี้',again:'แต่งรูปอีกครั้ง',
   cat:'แมว',fran:'ดอกลีลาวดี',orch:'ดอกกล้วยไม้',port:'ดอกไม้สีแดง',yellow:'เหลือง',white:'ขาว',black:'ดำ',red:'แดง',front:'ตามองตรง',side:'ตามองข้าง',none:'เรียบ'},
  en:{title:'Spin the MOOBMIB keychain',name:'MOOBMIB',sub:'Your photo,<br>on a keychain',load:'Loading the 3D view',view:'3D MOOBMIB keychain. Swipe, or press the left and right arrow keys, to turn it',
   swipe:'Swipe to turn',swipe2:'Swipe or tilt',shake:'Turn on tilt',shakeOff:'Turn off tilt',flip:'Flip over',pics:'Picture on the screen',skins:'Case color',backs:'Back design',up:'Add my<br>picture',up2:'Change<br>picture',
@@ -93,6 +111,7 @@ const TX={th:{title:'ลองหมุนพวงกุญแจมุบม�
   no3d:'This device can\'t show the 3D view. Try another browser, or go straight to the survey.',go:'Tell us what you think<small>6 quick questions, in Thai</small>',
   fine:'This is a preview, not on sale yet. The real one is about 38 mm wide and 43 mm tall, not counting the ring. Colors on the real screen may look different.',
   ask:'May we count visitors to this page with Google Analytics cookies? Pictures you add are not sent.',yes:'Sure',no:'No thanks',
+  edit:'Edit picture',edHint:'Drag to move. Pinch or use the slider to zoom.',prev:'On the 4-color screen',zoom:'Zoom',light:'Brightness',cancel:'Cancel',use:'Use photo',again:'Edit picture',
   cat:'Cat',fran:'Frangipani',orch:'Orchid',port:'Red flower',yellow:'Yellow',white:'White',black:'Black',red:'Red',front:'Eyes ahead',side:'Side-eye',none:'Plain'}};
 let lang;try{lang=new URLSearchParams(location.search).get('lang')||localStorage.getItem('moobmib-lang')}catch(e){}lang=lang==='en'?'en':'th';
 const t=k=>TX[lang][k];
@@ -128,6 +147,7 @@ function words(){
   for(const k in SKINS)document.querySelector(`[data-skin="${k}"] span`).textContent=t(k);
   BACKS.forEach(k=>{document.querySelector(`[data-back="${k}"]`).textContent=t(k)});
   $('up').firstElementChild.innerHTML=t($('up').classList.contains('has')?'up2':'up');
+  $('cv').setAttribute('aria-label',t('edHint'));$('pv').setAttribute('aria-label',t('prev'));
   $('note').textContent=t(noteKey);if($('msg'))$('msg').textContent=t(msgKey);
   $('lang').textContent=lang==='th'?'EN':'ไทย';$('lang').lang=lang==='th'?'en':'th';$('lang').setAttribute('aria-label',lang==='th'?'Read in English':'อ่านภาษาไทย');
 }
@@ -147,26 +167,27 @@ function sample(k){const im=new Image();im.onload=()=>{if(st.pic!==k)return;g.dr
 // แปลงรูปเป็นหมึก 4 สี (ตัวเดียวกับ 05-app/photo_to_epd.py แต่ปรับความสว่างตามรูป)
 const IDEAL=[[0,0,0],[255,255,255],[225,45,35],[250,205,30]],INK=[[38,38,42],[222,222,214],[176,48,42],[214,176,44]];
 const lin=v=>(Math.min(255,Math.max(0,v))/255)**2.2;
-function toEpd(src,w,h){
-  const s=Math.min(w,h),x0=(w-s)/2,y0=(h-s)*.35;          // รูปแนวตั้งมักมีหน้าอยู่ค่อนไปทางบน
-  let c=document.createElement('canvas'),z=Math.max(200,Math.min(1600,s));c.width=c.height=z;c.getContext('2d').drawImage(src,x0,y0,s,s,0,0,z,z);
+// box = ส่วนที่ครอบ {x,y,s} ในพิกเซลของ src · lit = แถบความสว่าง -1..1 · fast = ตัวอย่างระหว่างลาก (หยาบกว่า เร็วกว่า)
+const autoBox=(w,h)=>{const s=Math.min(w,h);return{x:(w-s)/2,y:(h-s)*.35,s}};   // รูปแนวตั้งมักมีหน้าอยู่ค่อนไปทางบน
+function toEpd(src,box,lit,dst,fast){
+  const bs=box.s;let c=document.createElement('canvas'),z=fast?400:Math.max(200,Math.min(1600,Math.round(bs)));c.width=c.height=z;c.getContext('2d').drawImage(src,box.x,box.y,bs,bs,0,0,z,z);
   while(z>200){const n=Math.max(200,Math.floor(z/2)),d=document.createElement('canvas');d.width=d.height=n;const q=d.getContext('2d');q.imageSmoothingQuality='high';q.drawImage(c,0,0,n,n);c=d;z=n}
   const x=c.getContext('2d'),D=x.getImageData(0,0,200,200).data;if(!D.some(q=>q))throw Error('blank');const N=40000,a=new Float32Array(N*3);
   for(let k=0;k<3;k++){const H=new Uint32Array(256);for(let i=0;i<N;i++)H[D[i*4+k]]++;let lo=0,hi=255,t=0;while((t+=H[lo])<N*.01&&lo<255)lo++;t=0;while((t+=H[hi])<N*.01&&hi>0)hi--;
     const r=hi>lo?255/(hi-lo):1;for(let i=0;i<N;i++)a[i*3+k]=hi>lo?Math.min(255,Math.max(0,(D[i*4+k]-lo)*r)):D[i*4+k]}
   const lum=i=>.3*a[i*3]+.59*a[i*3+1]+.11*a[i*3+2];
   let m=0;for(let i=0;i<N;i++)m+=lum(i);m=Math.min(.95,Math.max(.05,m/N/255));
-  const gam=Math.min(1.1,Math.max(.5,Math.log(.56)/Math.log(m)));
+  const gam=Math.min(1.1,Math.max(.5,Math.log(.56)/Math.log(m)))*2**-lit;  // เลื่อนขวา = สว่างขึ้น
   for(let i=0;i<a.length;i++)a[i]=((a[i]/255)**gam*255-128)*1.12+128;
   for(let i=0;i<N;i++){const L=lum(i);for(let k=0;k<3;k++)a[i*3+k]=L+(a[i*3+k]-L)*.9}
   const b=a.slice(),at=(X,Y,k)=>b[(Math.min(199,Math.max(0,Y))*200+Math.min(199,Math.max(0,X)))*3+k];
   for(let Y=0;Y<200;Y++)for(let X=0;X<200;X++)for(let k=0;k<3;k++){let q=0;for(let v=-1;v<2;v++)for(let u=-1;u<2;u++)q+=at(X+u,Y+v,k);const i=(Y*200+X)*3+k;a[i]=lin(b[i]+(b[i]-q/9)*1.1)}
-  const P=IDEAL.map(p=>p.map(lin)),R=IDEAL.map(p=>p.map(v=>v/255)),W=[.3,.59,.11],out=g.createImageData(200,200);
+  const P=IDEAL.map(p=>p.map(lin)),R=IDEAL.map(p=>p.map(v=>v/255)),W=[.3,.59,.11],out=dst.createImageData(200,200);
   for(let Y=0;Y<200;Y++)for(let X=0;X<200;X++){const i=Y*200+X,v=[0,1,2].map(k=>Math.min(1.2,Math.max(-.2,a[i*3+k]))),r=v.map(q=>Math.min(1,Math.max(0,q))**.4545);
     let best=0,bd=9;for(let j=0;j<4;j++){let d=0;for(let k=0;k<3;k++)d+=W[k]*(r[k]-R[j][k])**2;if(d<bd){bd=d;best=j}}
     out.data.set([...INK[best],255],i*4);
     for(const[dx,dy,q]of[[1,0,7],[-1,1,3],[0,1,5],[1,1,1]])if(X+dx>=0&&X+dx<200&&Y+dy<200)for(let k=0;k<3;k++)a[((Y+dy)*200+X+dx)*3+k]+=(v[k]-P[best][k])*.95*q/16}
-  g.putImageData(out,0,0);
+  dst.putImageData(out,0,0);
 }
 // มือถือบางรุ่นลบไฟล์ชั่วคราวเมื่อเคลียร์ช่องเลือกไฟล์ จึงเคลียร์ตอนกดเลือก และอ่านไฟล์เข้าหน่วยความจำให้จบก่อนแปลง
 const say=k=>{noteKey=k;$('note').textContent=t(k)};
@@ -178,11 +199,53 @@ $('file').addEventListener('change',async e=>{
   const f=e.target.files[0],me=++turn;if(!f)return;
   say('busy');let step='read';
   try{const b=await readFile(f);step='decode';const im=await decode(b);if(me!==turn)return;
-    step='convert';toEpd(im,im.naturalWidth,im.naturalHeight);
-    st.pic='own';$('up').style.backgroundImage=`linear-gradient(#0008,#0008),url(${scr.toDataURL()})`;$('up').classList.add('has');$('up').firstElementChild.innerHTML=t('up2');
-    mark();refresh();turnTo(0);track('add_own_photo');say('done')}
+    step='convert';const src=toWork(im),d={src,box:autoBox(src.width,src.height),lit:0};
+    if(hasDialog){say(photo?'done':'hint');openEd(d)}else apply(d)}
   catch(x){if(me!==turn)return;console.error(step,x);track('photo_error',{step});
     say(/hei[cf]/i.test(f.type+f.name)?'heic':'bad')}});
+
+// หน้าต่างแต่งรูป: เปิดเองหลังเลือกรูป ครอบด้วยการลาก/ถ่างนิ้ว/แถบซูม ปรับความสว่าง แล้วดูผลบนจอ 4 สีทันที
+// photo = รูปที่ใช้อยู่ (เก็บไว้ให้กด "แต่งรูปอีกครั้ง" ได้โดยไม่ต้องเลือกไฟล์ใหม่) · draft = ระหว่างแต่ง
+const ed=$('ed'),cv=$('cv'),pv=$('pv').getContext('2d'),zm=$('zm'),lt=$('lt'),hasDialog=typeof ed.showModal==='function',dpr=Math.min(devicePixelRatio||1,2);
+let photo=null,draft=null,W=0,pend=false;
+function toWork(im){const w=im.naturalWidth,h=im.naturalHeight;if(!w||!h)throw Error('size');const k=Math.min(1,1600/Math.max(w,h)),c=document.createElement('canvas');
+  c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));const q=c.getContext('2d');q.imageSmoothingQuality='high';q.drawImage(im,0,0,c.width,c.height);return c}
+function apply(d){
+  try{toEpd(d.src,d.box,d.lit,g,false)}catch(x){console.error('convert',x);track('photo_error',{step:'convert'});say('bad');return}
+  const first=!photo,z=Math.min(d.src.width,d.src.height)/d.box.s;photo=d;
+  st.pic='own';$('up').style.backgroundImage=`linear-gradient(#0008,#0008),url(${scr.toDataURL()})`;$('up').classList.add('has');$('up').firstElementChild.innerHTML=t('up2');
+  $('edit').hidden=!hasDialog;mark();refresh();turnTo(0);track(first?'add_own_photo':'edit_photo',{zoom:+z.toFixed(1),light:d.lit});say('done')}
+const maxS=()=>Math.min(draft.src.width,draft.src.height);
+const keepIn=()=>{const b=draft.box,M=maxS();b.s=Math.min(M,Math.max(M/5,b.s));b.x=Math.min(draft.src.width-b.s,Math.max(0,b.x));b.y=Math.min(draft.src.height-b.s,Math.max(0,b.y))};
+const zoomBy=f=>{const b=draft.box,cx=b.x+b.s/2,cy=b.y+b.s/2,M=maxS();b.s=Math.min(M,Math.max(M/5,b.s*f));b.x=cx-b.s/2;b.y=cy-b.s/2;keepIn()};
+const geo=()=>{const m=Math.round(W*.08);return{m,k:(W-2*m)/draft.box.s}};
+function drawEd(){if(!draft||!W)return;const q=cv.getContext('2d'),{m,k}=geo(),{x,y}=draft.box,S=draft.src,F=W-2*m;
+  q.fillStyle='#3a3836';q.fillRect(0,0,W,W);q.imageSmoothingQuality='high';q.drawImage(S,m-x*k,m-y*k,S.width*k,S.height*k);
+  q.fillStyle='#000a';q.beginPath();q.rect(0,0,W,W);q.rect(m,m,F,F);q.fill('evenodd');
+  q.strokeStyle='#fff6';q.lineWidth=dpr;q.beginPath();for(const f of[1/3,2/3]){const p=m+F*f;q.moveTo(m,p);q.lineTo(W-m,p);q.moveTo(p,m);q.lineTo(p,W-m)}q.stroke();
+  q.strokeStyle='#fff';q.lineWidth=2*dpr;q.strokeRect(m,m,F,F);
+  zm.value=maxS()/draft.box.s;
+  if(!pend){pend=true;requestAnimationFrame(()=>{pend=false;if(draft)try{toEpd(draft.src,draft.box,draft.lit,pv,true)}catch(x){console.error(x)}})}}
+const fitEd=()=>{W=Math.round(cv.getBoundingClientRect().width*dpr);if(W){cv.width=cv.height=W;drawEd()}};
+new ResizeObserver(fitEd).observe(cv);
+function openEd(d){draft={src:d.src,box:{...d.box},lit:d.lit};lt.value=d.lit;ed.showModal();fitEd()}
+const quit=()=>{draft=null;if(ed.open)ed.close();say(photo?'done':'hint')};
+$('edNo').onclick=quit;ed.addEventListener('cancel',e=>{e.preventDefault();quit()});
+$('edOk').onclick=()=>{const d=draft;draft=null;ed.close();if(d)apply(d)};
+$('edit').onclick=()=>{if(photo)openEd(photo)};
+zm.addEventListener('input',()=>{if(!draft)return;zoomBy(maxS()/+zm.value/draft.box.s);drawEd()});
+lt.addEventListener('input',()=>{if(!draft)return;draft.lit=+lt.value;drawEd()});
+const pts=new Map();let pinch=0;
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});pinch=0});
+cv.addEventListener('pointermove',e=>{const p=pts.get(e.pointerId);if(!p||!draft)return;const b=draft.box,{k}=geo();
+  if(pts.size===1){b.x-=(e.clientX-p.x)*dpr/k;b.y-=(e.clientY-p.y)*dpr/k}
+  p.x=e.clientX;p.y=e.clientY;
+  if(pts.size===2){const[a,c]=[...pts.values()],d=Math.hypot(a.x-c.x,a.y-c.y);if(pinch&&d)zoomBy(pinch/d);pinch=d}
+  keepIn();drawEd()});
+for(const n of['pointerup','pointercancel'])cv.addEventListener(n,e=>{pts.delete(e.pointerId);pinch=0});
+cv.addEventListener('wheel',e=>{if(!draft)return;e.preventDefault();zoomBy(Math.exp(e.deltaY*.0015));drawEd()},{passive:false});
+cv.addEventListener('keydown',e=>{if(!draft)return;const b=draft.box,v=b.s*.04,mv={ArrowLeft:[-v,0],ArrowRight:[v,0],ArrowUp:[0,-v],ArrowDown:[0,v]}[e.key];
+  if(mv){b.x+=mv[0];b.y+=mv[1];keepIn()}else if(e.key==='+'||e.key==='=')zoomBy(.9);else if(e.key==='-')zoomBy(1/.9);else return;e.preventDefault();drawEd()});
 $('panel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.pic){turn++;st.pic=b.dataset.pic;sample(st.pic);turnTo(0);track('pick_picture',{picture:st.pic})}
   if(b.dataset.skin){st.skin=b.dataset.skin;track('pick_color',{color:st.skin})}
