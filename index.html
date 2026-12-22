@@ -28,6 +28,7 @@ h1{margin:0;font-size:32px;line-height:1.1;font-weight:600}
 #msg{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:24px;pointer-events:none}
 #bar{position:absolute;z-index:1;left:20px;right:20px;bottom:14px;display:flex;justify-content:space-between;align-items:center;gap:12px;pointer-events:none}
 #flip{pointer-events:auto}
+#lang{position:absolute;z-index:1;right:20px;top:16px;min-height:36px;padding:4px 14px;border-color:var(--ink)}
 #panel{padding:18px 20px 28px;display:grid;gap:16px;align-content:center;width:100%;max-width:560px;margin-inline:auto}
 fieldset{border:0;margin:0;padding:0}
 legend{padding:0;margin-bottom:8px;font-weight:500}
@@ -45,7 +46,7 @@ i{flex:none;width:16px;height:16px;border-radius:50%;box-shadow:inset 0 0 0 1px 
 p{margin:0}.s{font-size:15px;color:#55524e;margin-top:8px}
 #go{display:block;text-align:center;background:var(--ink);color:#fff;text-decoration:none;font-weight:500;font-size:19px;padding:14px 20px;border-radius:16px}
 #ask{position:fixed;z-index:5;left:12px;right:12px;bottom:12px;max-width:520px;margin-inline:auto;background:#fff;border:2px solid var(--ink);border-radius:16px;padding:14px 16px;font-size:15px;line-height:1.4}#ask[hidden]{display:none}#ask .row{margin-top:10px}#ask button{flex:1;justify-content:center;border-color:var(--ink)}
-@media(min-width:900px){main{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}#stage{height:100svh}header{left:36px;top:30px}h1{font-size:44px}#bar{left:36px;right:36px;bottom:28px}#panel{padding:36px}}
+@media(min-width:900px){main{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}#stage{height:100svh}header{left:36px;top:30px}#lang{right:36px;top:30px}h1{font-size:44px}#bar{left:36px;right:36px;bottom:28px}#panel{padding:36px}}
 @media(max-height:560px) and (max-width:899px){#stage{position:relative;height:320px}}
 @media(prefers-reduced-motion:reduce){#stage{transition:none}}
 </style>
@@ -54,25 +55,45 @@ p{margin:0}.s{font-size:15px;color:#55524e;margin-top:8px}
 <body>
 <main>
 <section id="stage">
-  <header><h1>มุบมิบ</h1><p>พวงกุญแจ<br>ใส่รูปของเราเอง</p></header>
+  <header><h1 data-t="name">มุบมิบ</h1><p data-t="sub">พวงกุญแจ<br>ใส่รูปของเราเอง</p></header>
+  <button id="lang" type="button" lang="en">EN</button>
   <p id="msg" role="status">กำลังโหลดภาพ 3 มิติ</p>
   <canvas id="c" tabindex="0" role="img" aria-label="พวงกุญแจมุบมิบแบบ 3 มิติ ปัดหรือกดลูกศรซ้ายขวาเพื่อหมุน"></canvas>
-  <div id="bar"><span>ปัดซ้ายขวาเพื่อหมุน</span><button id="flip" type="button">พลิกดูอีกด้าน</button></div>
+  <div id="bar"><span data-t="swipe">ปัดซ้ายขวาเพื่อหมุน</span><button id="flip" type="button" data-t="flip">พลิกดูอีกด้าน</button></div>
 </section>
 <section id="panel">
-  <fieldset><legend>รูปบนจอ</legend>
+  <fieldset><legend data-t="pics">รูปบนจอ</legend>
     <div class="row" id="pics"></div>
     <p class="s" id="note" role="status">ลองใส่รูปคุณเองได้ รูปอยู่ในเครื่องคุณเท่านั้น ไม่ได้ส่งมาให้เรา</p></fieldset>
-  <fieldset><legend>สีเคส</legend><div class="row" id="skins"></div></fieldset>
-  <fieldset><legend>ด้านหลัง</legend><div class="row" id="backs"></div></fieldset>
-  <div><a id="go" href="https://forms.gle/dD3xNUBGs8imPJva7" target="_blank" rel="noopener">บอกเราหน่อยว่าชอบไหม (6 ข้อ)</a>
-  <p class="s">ภาพนี้เป็นภาพจำลอง ยังไม่ได้ขาย ของจริงกว้างราว 38 มม. สูง 43 มม. ไม่รวมห่วง สีบนจอจริงอาจต่างจากนี้</p></div>
+  <fieldset><legend data-t="skins">สีเคส</legend><div class="row" id="skins"></div></fieldset>
+  <fieldset><legend data-t="backs">ด้านหลัง</legend><div class="row" id="backs"></div></fieldset>
+  <div><a id="go" href="https://forms.gle/dD3xNUBGs8imPJva7" target="_blank" rel="noopener" data-t="go">บอกเราหน่อยว่าชอบไหม (6 ข้อ)</a>
+  <p class="s" data-t="fine">ภาพนี้เป็นภาพจำลอง ยังไม่ได้ขาย ของจริงกว้างราว 38 มม. สูง 43 มม. ไม่รวมห่วง สีบนจอจริงอาจต่างจากนี้</p></div>
 </section>
 </main>
-<div id="ask" hidden><p>ขอนับคนเข้าหน้านี้ด้วยคุกกี้ของ Google Analytics รูปที่คุณใส่ไม่ถูกส่งไปด้วย</p><div class="row"><button id="yes" type="button">ได้เลย</button><button id="no" type="button">ไม่เอา</button></div></div>
+<div id="ask" hidden><p data-t="ask">ขอนับคนเข้าหน้านี้ด้วยคุกกี้ของ Google Analytics รูปที่คุณใส่ไม่ถูกส่งไปด้วย</p><div class="row"><button id="yes" type="button" data-t="yes">ได้เลย</button><button id="no" type="button" data-t="no">ไม่เอา</button></div></div>
 <script type="module">
 {
 const $=id=>document.getElementById(id);
+// ภาษา: ไทยเป็นค่าเริ่ม เปิดอังกฤษด้วยปุ่ม EN หรือลิงก์ ?lang=en
+const TX={th:{title:'ลองหมุนพวงกุญแจมุบมิบ',name:'มุบมิบ',sub:'พวงกุญแจ<br>ใส่รูปของเราเอง',load:'กำลังโหลดภาพ 3 มิติ',view:'พวงกุญแจมุบมิบแบบ 3 มิติ ปัดหรือกดลูกศรซ้ายขวาเพื่อหมุน',
+  swipe:'ปัดซ้ายขวาเพื่อหมุน',flip:'พลิกดูอีกด้าน',pics:'รูปบนจอ',skins:'สีเคส',backs:'ด้านหลัง',up:'ใส่รูป<br>ของฉัน',up2:'เปลี่ยน<br>รูป',
+  hint:'ลองใส่รูปคุณเองได้ รูปอยู่ในเครื่องคุณเท่านั้น ไม่ได้ส่งมาให้เรา',busy:'กำลังแปลงรูป',done:'นี่คือรูปคุณบนจอ 4 สี รูปอยู่ในเครื่องคุณเท่านั้น ไม่ได้ส่งมาให้เรา',
+  heic:'เครื่องนี้เปิดรูป HEIC ไม่ได้ ลองแคปหน้าจอรูปนั้นแล้วเลือกภาพที่แคปแทน',bad:'เปิดรูปนี้ไม่ได้ ลองแคปหน้าจอรูปนั้นแล้วเลือกภาพที่แคปแทน',
+  no3d:'เครื่องนี้เปิดภาพ 3 มิติไม่ได้ ลองเปิดด้วยเบราว์เซอร์อื่น หรือกดตอบแบบสอบถามได้เลย',go:'บอกเราหน่อยว่าชอบไหม (6 ข้อ)',
+  fine:'ภาพนี้เป็นภาพจำลอง ยังไม่ได้ขาย ของจริงกว้างราว 38 มม. สูง 43 มม. ไม่รวมห่วง สีบนจอจริงอาจต่างจากนี้',
+  ask:'ขอนับคนเข้าหน้านี้ด้วยคุกกี้ของ Google Analytics รูปที่คุณใส่ไม่ถูกส่งไปด้วย',yes:'ได้เลย',no:'ไม่เอา',
+  cat:'แมว',fran:'ดอกลีลาวดี',orch:'ดอกกล้วยไม้',port:'ดอกไม้สีแดง',yellow:'เหลือง',white:'ขาว',black:'ดำ',red:'แดง',front:'ตามองตรง',side:'ตามองข้าง',none:'เรียบ'},
+ en:{title:'Spin the MOOBMIB keychain',name:'MOOBMIB',sub:'A keychain<br>with your own picture',load:'Loading the 3D view',view:'3D MOOBMIB keychain. Swipe, or press the left and right arrow keys, to turn it',
+  swipe:'Swipe left or right to turn',flip:'Flip to the other side',pics:'Picture on the screen',skins:'Case color',backs:'Back',up:'Add my<br>picture',up2:'Change<br>picture',
+  hint:'You can try your own picture. It stays on your device and is never sent to us.',busy:'Converting your picture',done:'This is your picture on the 4-color screen. It stays on your device and is never sent to us.',
+  heic:'This device can\'t open HEIC pictures. Take a screenshot of the picture and choose the screenshot instead.',bad:'This picture can\'t be opened. Take a screenshot of it and choose the screenshot instead.',
+  no3d:'This device can\'t show the 3D view. Try another browser, or go straight to the survey.',go:'Tell us what you think (6 questions, in Thai)',
+  fine:'This is a preview, not on sale yet. The real one is about 38 mm wide and 43 mm tall, not counting the ring. Colors on the real screen may look different.',
+  ask:'May we count visitors to this page with Google Analytics cookies? Pictures you add are not sent.',yes:'Sure',no:'No thanks',
+  cat:'Cat',fran:'Frangipani',orch:'Orchid',port:'Red flower',yellow:'Yellow',white:'White',black:'Black',red:'Red',front:'Eyes forward',side:'Eyes to the side',none:'Plain'}};
+let lang;try{lang=new URLSearchParams(location.search).get('lang')||localStorage.getItem('moobmib-lang')}catch(e){}lang=lang==='en'?'en':'th';
+const t=k=>TX[lang][k];
 // ตัวนับคนเข้า: ใส่รหัส G-... จาก Google Analytics ตรงนี้ (ว่าง = ไม่นับ)
 const GA_ID='G-Y13QZDF58L';
 let counting=false;const seen=new Set();
@@ -85,18 +106,31 @@ const track=(name,data={},once=false)=>{if(!counting||(once&&seen.has(name)))ret
   if(GA_ID){const was=read();if(was==='yes')start();else if(was!=='no'){$('ask').hidden=false;
     $('yes').onclick=()=>{save('yes');$('ask').hidden=true;start()};$('no').onclick=()=>{save('no');$('ask').hidden=true}}}
 }
-const PICS=[['cat','แมว'],['fran','ดอกลีลาวดี'],['orch','ดอกกล้วยไม้'],['port','ดอกไม้สีแดง']];
+const PICS=['cat','fran','orch','port'];
 // เคส: [ชื่อ, ตัวเคส, ตาขาว, ตาดำ, ปาก, พื้นหลัง, สีตัวหนังสือบนพื้นหลัง]
-const SKINS={yellow:['เหลือง','#FFC21A','#fff','#17161A','#17161A','var(--red)','#fff'],white:['ขาว','#f4f2ec','#17161A','#f4f2ec','#17161A','var(--red)','#fff'],
-  black:['ดำ','#232227','#fff','#17161A','#fff','var(--yel)','#17161a'],red:['แดง','#E4352B','#fff','#17161A','#17161A','var(--yel)','#17161a']};
-const BACKS={front:'ตามองตรง',side:'ตามองข้าง',none:'เรียบ'};
+const SKINS={yellow:['','#FFC21A','#fff','#17161A','#17161A','var(--red)','#fff'],white:['','#f4f2ec','#17161A','#f4f2ec','#17161A','var(--red)','#fff'],
+  black:['','#232227','#fff','#17161A','#fff','var(--yel)','#17161a'],red:['','#E4352B','#fff','#17161A','#17161A','var(--yel)','#17161a']};
+const BACKS=['front','side','none'];
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const st={pic:'cat',skin:'yellow',back:'front',...(window.claude?.hot?.data||{})};
 
-$('pics').innerHTML=PICS.map(([k,n])=>`<button type="button" class="pic" data-pic="${k}" aria-label="${n}"><img src="pic/${k}.png" alt=""></button>`).join('')+
-  '<label class="up" id="up"><span>ใส่รูป<br>ของฉัน</span><input id="file" type="file" accept="image/*"></label>';
-$('skins').innerHTML=Object.entries(SKINS).map(([k,v])=>`<button type="button" data-skin="${k}"><i style="background:${v[1]}"></i>${v[0]}</button>`).join('');
-$('backs').innerHTML=Object.entries(BACKS).map(([k,n])=>`<button type="button" data-back="${k}">${n}</button>`).join('');
+$('pics').innerHTML=PICS.map(k=>`<button type="button" class="pic" data-pic="${k}"><img src="pic/${k}.png" alt=""></button>`).join('')+
+  '<label class="up" id="up"><span></span><input id="file" type="file" accept="image/*"></label>';
+$('skins').innerHTML=Object.entries(SKINS).map(([k,v])=>`<button type="button" data-skin="${k}"><i style="background:${v[1]}"></i><span></span></button>`).join('');
+$('backs').innerHTML=BACKS.map(k=>`<button type="button" data-back="${k}"></button>`).join('');
+let noteKey='hint',msgKey='load';
+function words(){
+  document.documentElement.lang=lang;document.title=t('title');$('c').setAttribute('aria-label',t('view'));
+  document.querySelectorAll('[data-t]').forEach(e=>{e.innerHTML=t(e.dataset.t)});
+  PICS.forEach(k=>document.querySelector(`[data-pic="${k}"]`).setAttribute('aria-label',t(k)));
+  for(const k in SKINS)document.querySelector(`[data-skin="${k}"] span`).textContent=t(k);
+  BACKS.forEach(k=>{document.querySelector(`[data-back="${k}"]`).textContent=t(k)});
+  $('up').firstElementChild.innerHTML=t($('up').classList.contains('has')?'up2':'up');
+  $('note').textContent=t(noteKey);if($('msg'))$('msg').textContent=t(msgKey);
+  $('lang').textContent=lang==='th'?'EN':'ไทย';$('lang').lang=lang==='th'?'en':'th';$('lang').setAttribute('aria-label',lang==='th'?'Read in English':'อ่านภาษาไทย');
+}
+words();
+$('lang').onclick=()=>{lang=lang==='th'?'en':'th';try{localStorage.setItem('moobmib-lang',lang)}catch(e){}words();track('pick_language',{language:lang})};
 
 const scr=document.createElement('canvas');scr.width=scr.height=200;
 const g=scr.getContext('2d');g.fillStyle='#deded6';g.fillRect(0,0,200,200);
@@ -133,20 +167,20 @@ function toEpd(src,w,h){
   g.putImageData(out,0,0);
 }
 // มือถือบางรุ่นลบไฟล์ชั่วคราวเมื่อเคลียร์ช่องเลือกไฟล์ จึงเคลียร์ตอนกดเลือก และอ่านไฟล์เข้าหน่วยความจำให้จบก่อนแปลง
-const say=t=>{$('note').textContent=t};
+const say=k=>{noteKey=k;$('note').textContent=t(k)};
 const readFile=f=>new Promise((ok,no)=>{const q=new FileReader();q.onload=()=>ok(new Blob([q.result],{type:f.type}));q.onerror=()=>no(q.error);q.readAsArrayBuffer(f)});
 const decode=b=>new Promise((ok,no)=>{const im=new Image(),u=URL.createObjectURL(b);im.onload=()=>{URL.revokeObjectURL(u);ok(im)};im.onerror=()=>{URL.revokeObjectURL(u);no(Error('decode'))};im.src=u});
 let turn=0;
 $('file').addEventListener('click',e=>{e.target.value=''});
 $('file').addEventListener('change',async e=>{
   const f=e.target.files[0],me=++turn;if(!f)return;
-  say('กำลังแปลงรูป');let step='read';
+  say('busy');let step='read';
   try{const b=await readFile(f);step='decode';const im=await decode(b);if(me!==turn)return;
     step='convert';toEpd(im,im.naturalWidth,im.naturalHeight);
-    st.pic='own';$('up').style.backgroundImage=`linear-gradient(#0008,#0008),url(${scr.toDataURL()})`;$('up').classList.add('has');$('up').firstElementChild.innerHTML='เปลี่ยน<br>รูป';
-    mark();refresh();turnTo(0);track('add_own_photo');say('นี่คือรูปคุณบนจอ 4 สี รูปอยู่ในเครื่องคุณเท่านั้น ไม่ได้ส่งมาให้เรา')}
+    st.pic='own';$('up').style.backgroundImage=`linear-gradient(#0008,#0008),url(${scr.toDataURL()})`;$('up').classList.add('has');$('up').firstElementChild.innerHTML=t('up2');
+    mark();refresh();turnTo(0);track('add_own_photo');say('done')}
   catch(x){if(me!==turn)return;console.error(step,x);track('photo_error',{step});
-    say(/hei[cf]/i.test(f.type+f.name)?'เครื่องนี้เปิดรูป HEIC ไม่ได้ ลองแคปหน้าจอรูปนั้นแล้วเลือกภาพที่แคปแทน':'เปิดรูปนี้ไม่ได้ ลองแคปหน้าจอรูปนั้นแล้วเลือกภาพที่แคปแทน')}});
+    say(/hei[cf]/i.test(f.type+f.name)?'heic':'bad')}});
 $('panel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.pic){turn++;st.pic=b.dataset.pic;sample(st.pic);turnTo(0);track('pick_picture',{picture:st.pic})}
   if(b.dataset.skin){st.skin=b.dataset.skin;track('pick_color',{color:st.skin})}
@@ -203,7 +237,7 @@ $('go').addEventListener('click',()=>track('open_survey'));
     if(!calm){sv+=(-sw*.00006-(goal===null?v:0)*.0009)*dt;sv*=Math.exp(-dt/500);sw=Math.max(-.08,Math.min(.08,sw+sv*dt));if(Math.abs(sw)>1e-4||Math.abs(sv)>1e-6)dirty=2}
     if(dirty<=0)return;dirty--;spin.rotation.y=yaw;swing.rotation.z=sw;s.rotation.x=pitch;r.render(s,cam)};
   requestAnimationFrame(loop);
-}catch(x){const m=$('msg');if(m)m.textContent='เครื่องนี้เปิดภาพ 3 มิติไม่ได้ ลองเปิดด้วยเบราว์เซอร์อื่น หรือกดตอบแบบสอบถามได้เลย';console.error(x)}})();
+}catch(x){msgKey='no3d';const m=$('msg');if(m)m.textContent=t('no3d');console.error(x)}})();
 }
 </script>
 </body>
