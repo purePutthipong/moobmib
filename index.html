@@ -79,7 +79,7 @@ p{margin:0}.s{font-size:15px;color:#55524e;margin-top:8px}
 const $=id=>document.getElementById(id);
 // ภาษา: ไทยเป็นค่าเริ่ม เปิดอังกฤษด้วยปุ่ม EN หรือลิงก์ ?lang=en
 const TX={th:{title:'ลองหมุนพวงกุญแจมุบมิบ',name:'มุบมิบ',sub:'พวงกุญแจ<br>ใส่รูปของเราเอง',load:'กำลังโหลดภาพ 3 มิติ',view:'พวงกุญแจมุบมิบแบบ 3 มิติ ปัดหรือกดลูกศรซ้ายขวาเพื่อหมุน',
-  swipe:'ปัดซ้ายขวาเพื่อหมุน',swipe2:'ปัดหรือเอียงมือถือ',shake:'เปิดให้เอียงตามได้',flip:'พลิกดูอีกด้าน',pics:'รูปบนจอ',skins:'สีเคส',backs:'ด้านหลัง',up:'ใส่รูป<br>ของฉัน',up2:'เปลี่ยน<br>รูป',
+  swipe:'ปัดซ้ายขวาเพื่อหมุน',swipe2:'ปัดหรือเอียงมือถือ',shake:'เปิดให้เอียงตามได้',shakeOff:'ปิดการเอียง',flip:'พลิกดูอีกด้าน',pics:'รูปบนจอ',skins:'สีเคส',backs:'ด้านหลัง',up:'ใส่รูป<br>ของฉัน',up2:'เปลี่ยน<br>รูป',
   hint:'ลองใส่รูปคุณเองได้ รูปอยู่ในเครื่องคุณเท่านั้น ไม่ได้ส่งมาให้เรา',busy:'กำลังแปลงรูป',done:'นี่คือรูปคุณบนจอ 4 สี รูปอยู่ในเครื่องคุณเท่านั้น ไม่ได้ส่งมาให้เรา',
   heic:'เครื่องนี้เปิดรูป HEIC ไม่ได้ ลองแคปหน้าจอรูปนั้นแล้วเลือกภาพที่แคปแทน',bad:'เปิดรูปนี้ไม่ได้ ลองแคปหน้าจอรูปนั้นแล้วเลือกภาพที่แคปแทน',
   no3d:'เครื่องนี้เปิดภาพ 3 มิติไม่ได้ ลองเปิดด้วยเบราว์เซอร์อื่น หรือกดตอบแบบสอบถามได้เลย',go:'บอกเราหน่อยว่าชอบไหม (6 ข้อ)',
@@ -87,7 +87,7 @@ const TX={th:{title:'ลองหมุนพวงกุญแจมุบม�
   ask:'ขอนับคนเข้าหน้านี้ด้วยคุกกี้ของ Google Analytics รูปที่คุณใส่ไม่ถูกส่งไปด้วย',yes:'ได้เลย',no:'ไม่เอา',
   cat:'แมว',fran:'ดอกลีลาวดี',orch:'ดอกกล้วยไม้',port:'ดอกไม้สีแดง',yellow:'เหลือง',white:'ขาว',black:'ดำ',red:'แดง',front:'ตามองตรง',side:'ตามองข้าง',none:'เรียบ'},
  en:{title:'Spin the MOOBMIB keychain',name:'MOOBMIB',sub:'Your photo,<br>on a keychain',load:'Loading the 3D view',view:'3D MOOBMIB keychain. Swipe, or press the left and right arrow keys, to turn it',
-  swipe:'Swipe to turn',swipe2:'Swipe or tilt',shake:'Turn on tilt',flip:'Flip over',pics:'Picture on the screen',skins:'Case color',backs:'Back design',up:'Add my<br>picture',up2:'Change<br>picture',
+  swipe:'Swipe to turn',swipe2:'Swipe or tilt',shake:'Turn on tilt',shakeOff:'Turn off tilt',flip:'Flip over',pics:'Picture on the screen',skins:'Case color',backs:'Back design',up:'Add my<br>picture',up2:'Change<br>picture',
   hint:'You can try your own picture. It stays on your device and is never sent to us.',busy:'Converting your picture',done:'This is your picture on the 4-color screen. It stays on your device and is never sent to us.',
   heic:'This device can\'t open HEIC pictures. Take a screenshot of the picture and choose the screenshot instead.',bad:'This picture can\'t be opened. Take a screenshot of it and choose the screenshot instead.',
   no3d:'This device can\'t show the 3D view. Try another browser, or go straight to the survey.',go:'Tell us what you think<small>6 quick questions, in Thai</small>',
@@ -236,9 +236,12 @@ $('go').addEventListener('click',()=>track('open_survey'));
   const shake=e=>{const q=e.accelerationIncludingGravity;if(!q||q.x==null)return;const hint=$('bar').firstElementChild;if(hint.dataset.t!=='swipe2'){hint.dataset.t='swipe2';hint.textContent=t('swipe2')}
     if(calm)return;const r=(screen.orientation?.angle??window.orientation??0)*Math.PI/180,x=q.x*flip,y=q.y*flip,sx=x*Math.cos(r)-y*Math.sin(r),sy=x*Math.sin(r)+y*Math.cos(r);
     const a=Math.max(-.18,Math.min(.18,Math.min(1,Math.hypot(sx,sy)/9.8)*Math.atan2(sx,sy))),n=tilt+(a-tilt)*.15;if(Math.abs(n-tilt)>1e-4){tilt=n;dirty=2;track('tilt',{},true)}};
-  const DM=window.DeviceMotionEvent;
-  if(DM&&typeof DM.requestPermission==='function'){$('shake').hidden=false;$('shake').onclick=()=>DM.requestPermission().then(r=>{if(r==='granted')addEventListener('devicemotion',shake)}).catch(console.error).finally(()=>{$('shake').hidden=true})}
-  else if(DM)addEventListener('devicemotion',shake);
+  // ปุ่มเปิด/ปิดการเอียง (แสดงเฉพาะจอสัมผัส) ปิดแล้วพวงกุญแจกลับมาตั้งตรง
+  const DM=window.DeviceMotionEvent,btn=$('shake');let tiltOn=false;
+  const setTilt=on=>{tiltOn=on;if(on)addEventListener('devicemotion',shake);else{removeEventListener('devicemotion',shake);tilt=0;dirty=2;const h=$('bar').firstElementChild;h.dataset.t='swipe';h.textContent=t('swipe')}
+    btn.dataset.t=on?'shakeOff':'shake';btn.textContent=t(btn.dataset.t)};
+  if(DM&&matchMedia('(pointer:coarse)').matches){const ask=typeof DM.requestPermission==='function';btn.hidden=false;
+    btn.onclick=()=>{if(tiltOn)setTilt(false);else if(ask)DM.requestPermission().then(r=>{if(r==='granted')setTilt(true)}).catch(console.error);else setTilt(true)};if(!ask)setTilt(true)}
   paint3d();$('msg').remove();
   const loop=now=>{requestAnimationFrame(loop);const dt=Math.min(40,now-last);last=now;
     if(!touched&&!calm){yaw=-.5+Math.sin(now/1400)*.45;dirty=2}
