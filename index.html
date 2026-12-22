@@ -58,7 +58,7 @@ p{margin:0}.s{font-size:15px;color:#55524e;margin-top:8px}
 <section id="stage">
   <header><h1 data-t="name">มุบมิบ</h1><p data-t="sub">พวงกุญแจ<br>ใส่รูปของเราเอง</p></header>
   <button id="lang" type="button" lang="en">EN</button>
-  <button id="shake" type="button" data-t="shake" hidden>เปิดให้เขย่าได้</button>
+  <button id="shake" type="button" data-t="shake" hidden>เปิดให้เอียงตามได้</button>
   <p id="msg" role="status">กำลังโหลดภาพ 3 มิติ</p>
   <canvas id="c" tabindex="0" role="img" aria-label="พวงกุญแจมุบมิบแบบ 3 มิติ ปัดหรือกดลูกศรซ้ายขวาเพื่อหมุน"></canvas>
   <div id="bar"><span data-t="swipe">ปัดซ้ายขวาเพื่อหมุน</span><button id="flip" type="button" data-t="flip">พลิกดูอีกด้าน</button></div>
@@ -79,7 +79,7 @@ p{margin:0}.s{font-size:15px;color:#55524e;margin-top:8px}
 const $=id=>document.getElementById(id);
 // ภาษา: ไทยเป็นค่าเริ่ม เปิดอังกฤษด้วยปุ่ม EN หรือลิงก์ ?lang=en
 const TX={th:{title:'ลองหมุนพวงกุญแจมุบมิบ',name:'มุบมิบ',sub:'พวงกุญแจ<br>ใส่รูปของเราเอง',load:'กำลังโหลดภาพ 3 มิติ',view:'พวงกุญแจมุบมิบแบบ 3 มิติ ปัดหรือกดลูกศรซ้ายขวาเพื่อหมุน',
-  swipe:'ปัดซ้ายขวาเพื่อหมุน',swipe2:'ปัดหรือเขย่ามือถือ',shake:'เปิดให้เขย่าได้',flip:'พลิกดูอีกด้าน',pics:'รูปบนจอ',skins:'สีเคส',backs:'ด้านหลัง',up:'ใส่รูป<br>ของฉัน',up2:'เปลี่ยน<br>รูป',
+  swipe:'ปัดซ้ายขวาเพื่อหมุน',swipe2:'ปัดหรือเอียงมือถือ',shake:'เปิดให้เอียงตามได้',flip:'พลิกดูอีกด้าน',pics:'รูปบนจอ',skins:'สีเคส',backs:'ด้านหลัง',up:'ใส่รูป<br>ของฉัน',up2:'เปลี่ยน<br>รูป',
   hint:'ลองใส่รูปคุณเองได้ รูปอยู่ในเครื่องคุณเท่านั้น ไม่ได้ส่งมาให้เรา',busy:'กำลังแปลงรูป',done:'นี่คือรูปคุณบนจอ 4 สี รูปอยู่ในเครื่องคุณเท่านั้น ไม่ได้ส่งมาให้เรา',
   heic:'เครื่องนี้เปิดรูป HEIC ไม่ได้ ลองแคปหน้าจอรูปนั้นแล้วเลือกภาพที่แคปแทน',bad:'เปิดรูปนี้ไม่ได้ ลองแคปหน้าจอรูปนั้นแล้วเลือกภาพที่แคปแทน',
   no3d:'เครื่องนี้เปิดภาพ 3 มิติไม่ได้ ลองเปิดด้วยเบราว์เซอร์อื่น หรือกดตอบแบบสอบถามได้เลย',go:'บอกเราหน่อยว่าชอบไหม (6 ข้อ)',
@@ -87,7 +87,7 @@ const TX={th:{title:'ลองหมุนพวงกุญแจมุบม�
   ask:'ขอนับคนเข้าหน้านี้ด้วยคุกกี้ของ Google Analytics รูปที่คุณใส่ไม่ถูกส่งไปด้วย',yes:'ได้เลย',no:'ไม่เอา',
   cat:'แมว',fran:'ดอกลีลาวดี',orch:'ดอกกล้วยไม้',port:'ดอกไม้สีแดง',yellow:'เหลือง',white:'ขาว',black:'ดำ',red:'แดง',front:'ตามองตรง',side:'ตามองข้าง',none:'เรียบ'},
  en:{title:'Spin the MOOBMIB keychain',name:'MOOBMIB',sub:'Your photo,<br>on a keychain',load:'Loading the 3D view',view:'3D MOOBMIB keychain. Swipe, or press the left and right arrow keys, to turn it',
-  swipe:'Swipe to turn',swipe2:'Swipe or shake',shake:'Turn on shake',flip:'Flip over',pics:'Picture on the screen',skins:'Case color',backs:'Back design',up:'Add my<br>picture',up2:'Change<br>picture',
+  swipe:'Swipe to turn',swipe2:'Swipe or tilt',shake:'Turn on tilt',flip:'Flip over',pics:'Picture on the screen',skins:'Case color',backs:'Back design',up:'Add my<br>picture',up2:'Change<br>picture',
   hint:'You can try your own picture. It stays on your device and is never sent to us.',busy:'Converting your picture',done:'This is your picture on the 4-color screen. It stays on your device and is never sent to us.',
   heic:'This device can\'t open HEIC pictures. Take a screenshot of the picture and choose the screenshot instead.',bad:'This picture can\'t be opened. Take a screenshot of it and choose the screenshot instead.',
   no3d:'This device can\'t show the 3D view. Try another browser, or go straight to the survey.',go:'Tell us what you think<small>6 quick questions, in Thai</small>',
@@ -231,9 +231,11 @@ $('go').addEventListener('click',()=>track('open_survey'));
   el.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y,dt=Math.max(8,e.timeStamp-drag.t);yaw+=dx*.011;v=Math.max(-.005,Math.min(.005,v*.6+dx*.011/dt*.4));pitch=Math.min(.4,Math.max(-.3,pitch+(e.pointerType==='mouse'?dy*.005:0)));drag={x:e.clientX,y:e.clientY,t:e.timeStamp};dirty=2});
   for(const n of['pointerup','pointercancel'])el.addEventListener(n,()=>{drag=null;if(calm)v=0});
   el.addEventListener('keydown',e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d){e.preventDefault();touched=true;goal=null;yaw+=d*.25;dirty=2}});
-  // เขย่ามือถือแล้วพวงกุญแจแกว่งและหมุน (iPhone ต้องกดอนุญาตก่อน)
-  const shake=e=>{const a=e.acceleration;if(!a||a.x==null)return;const hint=$('bar').firstElementChild;if(hint.dataset.t!=='swipe2'){hint.dataset.t='swipe2';hint.textContent=t('swipe2')}
-    if(calm||drag||Math.abs(a.x)<2)return;const k=Math.max(-1,Math.min(1,a.x/15));sv+=k*.0012;v=Math.max(-.005,Math.min(.005,v+k*.0015));touched=true;goal=null;dirty=2;track('shake',{},true)};
+  // เอียงมือถือแล้วพวงกุญแจห้อยตามแรงโน้มถ่วงเหมือนของจริง (iPhone ต้องกดอนุญาตก่อน)
+  let tilt=0;const flip=typeof window.DeviceMotionEvent?.requestPermission==='function'?-1:1;// iPhone รายงานแรงโน้มถ่วงกลับทิศกับ Android
+  const shake=e=>{const q=e.accelerationIncludingGravity;if(!q||q.x==null)return;const hint=$('bar').firstElementChild;if(hint.dataset.t!=='swipe2'){hint.dataset.t='swipe2';hint.textContent=t('swipe2')}
+    if(calm)return;const r=(screen.orientation?.angle??window.orientation??0)*Math.PI/180,x=q.x*flip,y=q.y*flip,sx=x*Math.cos(r)-y*Math.sin(r),sy=x*Math.sin(r)+y*Math.cos(r);
+    const a=Math.max(-.18,Math.min(.18,Math.min(1,Math.hypot(sx,sy)/9.8)*Math.atan2(-sx,sy))),n=tilt+(a-tilt)*.15;if(Math.abs(n-tilt)>1e-4){tilt=n;dirty=2;track('tilt',{},true)}};
   const DM=window.DeviceMotionEvent;
   if(DM&&typeof DM.requestPermission==='function'){$('shake').hidden=false;$('shake').onclick=()=>DM.requestPermission().then(r=>{if(r==='granted')addEventListener('devicemotion',shake)}).catch(console.error).finally(()=>{$('shake').hidden=true})}
   else if(DM)addEventListener('devicemotion',shake);
@@ -242,7 +244,7 @@ $('go').addEventListener('click',()=>track('open_survey'));
     if(!touched&&!calm){yaw=-.5+Math.sin(now/1400)*.45;dirty=2}
     if(goal!==null){const d=goal-yaw;yaw+=d*(1-Math.exp(-dt/130));if(Math.abs(d)<.002){yaw=goal;goal=null}dirty=2}
     else if(!drag&&Math.abs(v)>1e-5){yaw+=v*dt;v*=Math.exp(-dt/420);dirty=2}
-    if(!calm){sv+=(-sw*.00006-(goal===null?v:0)*.0009)*dt;sv*=Math.exp(-dt/500);sw=Math.max(-.08,Math.min(.08,sw+sv*dt));if(Math.abs(sw)>1e-4||Math.abs(sv)>1e-6)dirty=2}
+    if(!calm){sv+=(-(sw-tilt)*.00006-(goal===null?v:0)*.0009)*dt;sv*=Math.exp(-dt/500);sw=Math.max(-.25,Math.min(.25,sw+sv*dt));if(Math.abs(sw-tilt)>1e-4||Math.abs(sv)>1e-6)dirty=2}
     if(dirty<=0)return;dirty--;spin.rotation.y=yaw;swing.rotation.z=sw;s.rotation.x=pitch;r.render(s,cam)};
   requestAnimationFrame(loop);
 }catch(x){msgKey='no3d';const m=$('msg');if(m)m.textContent=t('no3d');console.error(x)}})();
