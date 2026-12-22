@@ -1,0 +1,21 @@
+Copyright (c) 2026 MOOBMIB (มุบมิบ). All rights reserved.
+
+This repository and the website it publishes, including the code, the 3D case
+model (case.json), the product and case designs, the name and logo, and the
+images, are owned by MOOBMIB. You may view the website, but you may not copy,
+modify, publish, distribute, or use any part of it, in whole or in part,
+without written permission from the owner.
+
+Exceptions, under their own terms:
+- The sample cat picture (pic/cat.png) comes from the scikit-image sample
+  data set (CC0).
+- three.js, loaded from a CDN, is under the MIT License.
+
+---
+
+สงวนลิขสิทธิ์ทั้งหมด โค้ด โมเดล 3 มิติของเคส (case.json) แบบสินค้าและแบบเคส
+ชื่อ โลโก้ และรูปภาพในที่นี้เป็นของมุบมิบ (MOOBMIB) เปิดดูเว็บไซต์ได้ แต่ห้ามคัดลอก
+แก้ไข เผยแพร่ หรือนำส่วนใดไปใช้ โดยไม่ได้รับอนุญาตเป็นลายลักษณ์อักษรจากเจ้าของ
+
+ข้อยกเว้น: รูปแมวตัวอย่างมาจากชุดตัวอย่างของ scikit-image (CC0)
+และ three.js ใช้สัญญาอนุญาต MIT
