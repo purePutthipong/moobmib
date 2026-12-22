@@ -44,8 +44,10 @@ i{flex:none;width:16px;height:16px;border-radius:50%;box-shadow:inset 0 0 0 1px 
 .up input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:16px;width:100%}
 :focus-visible,.up:focus-within{outline:3px solid #1b62d6;outline-offset:2px}
 p{margin:0}.s{font-size:15px;color:#55524e;margin-top:8px}
-#go small{display:block;font-size:15px;font-weight:400;opacity:.75}
-#go{display:block;text-align:center;background:var(--ink);color:#fff;text-decoration:none;font-weight:500;font-size:19px;padding:14px 20px;border-radius:16px}
+#go small,#wl small{display:block;font-size:15px;font-weight:400;opacity:.75}
+#go,#wl{display:block;text-align:center;color:var(--ink);text-decoration:none;font-weight:500;font-size:19px;padding:12px 20px;border-radius:16px;border:2px solid var(--ink)}
+#go{background:#fff;margin-top:16px}#wl{background:#FFC21A;font-weight:700}
+#wlNote{text-align:center}#wlNote a{color:var(--ink);font-weight:500}
 #ask{position:fixed;z-index:5;left:12px;right:12px;bottom:12px;max-width:520px;margin-inline:auto;background:#fff;border:2px solid var(--ink);border-radius:16px;padding:14px 16px;font-size:15px;line-height:1.4}#ask[hidden]{display:none}#ask .row{margin-top:10px}#ask button{flex:1;justify-content:center;border-color:var(--ink)}
 #edit{margin-top:10px;font-size:16px}#edit[hidden]{display:none}
 #ed{width:min(94vw,400px);max-height:96svh;overflow:auto;border:2px solid var(--ink);border-radius:20px;padding:16px 18px;color:var(--ink)}#ed::backdrop{background:#0009}
@@ -80,7 +82,9 @@ p{margin:0}.s{font-size:15px;color:#55524e;margin-top:8px}
     <p class="s" id="note" role="status">ลองใส่รูปคุณเองได้ รูปอยู่ในเครื่องคุณเท่านั้น ไม่ได้ส่งมาให้เรา</p></fieldset>
   <fieldset><legend data-t="skins">สีเคส</legend><div class="row" id="skins"></div></fieldset>
   <fieldset><legend data-t="backs">ด้านหลัง</legend><div class="row" id="backs"></div></fieldset>
-  <div><a id="go" href="https://forms.gle/dD3xNUBGs8imPJva7" target="_blank" rel="noopener" data-t="go">บอกเราหน่อยว่าชอบไหม (6 ข้อ)</a>
+  <div><a id="wl" href="https://forms.gle/wbToWMjPUCFjWoyM6" target="_blank" rel="noopener" data-t="wl">🔔 แจ้งฉันตอนเปิดจอง</a>
+  <p class="s" id="wlNote"><span data-t="wlNote">ทิ้ง IG หรืออีเมลไว้ ใช้บอกตอนเปิดจองเท่านั้น<br>หรือติดตามเราที่</span> <a id="ig" href="https://www.instagram.com/moobmib.th/" target="_blank" rel="noopener">@moobmib.th</a></p>
+  <a id="go" href="https://forms.gle/dD3xNUBGs8imPJva7" target="_blank" rel="noopener" data-t="go">บอกเราหน่อยว่าชอบไหม (6 ข้อ)</a>
   <p class="s" data-t="fine">ภาพนี้เป็นภาพจำลอง ยังไม่ได้ขาย ของจริงกว้างราว 38 มม. สูง 43 มม. ไม่รวมห่วง สีบนจอจริงอาจต่างจากนี้</p></div>
 </section>
 </main>
@@ -100,6 +104,7 @@ const TX={th:{title:'ลองหมุนพวงกุญแจมุบม�
   hint:'ลองใส่รูปคุณเองได้ รูปอยู่ในเครื่องคุณเท่านั้น ไม่ได้ส่งมาให้เรา',busy:'กำลังแปลงรูป',done:'นี่คือรูปคุณบนจอ 4 สี รูปอยู่ในเครื่องคุณเท่านั้น ไม่ได้ส่งมาให้เรา',
   heic:'เครื่องนี้เปิดรูป HEIC ไม่ได้ ลองแคปหน้าจอรูปนั้นแล้วเลือกภาพที่แคปแทน',bad:'เปิดรูปนี้ไม่ได้ ลองแคปหน้าจอรูปนั้นแล้วเลือกภาพที่แคปแทน',
   no3d:'เครื่องนี้เปิดภาพ 3 มิติไม่ได้ ลองเปิดด้วยเบราว์เซอร์อื่น หรือกดตอบแบบสอบถามได้เลย',go:'บอกเราหน่อยว่าชอบไหม (6 ข้อ)',
+  wl:'🔔 แจ้งฉันตอนเปิดจอง',wlNote:'ทิ้ง IG หรืออีเมลไว้ ใช้บอกตอนเปิดจองเท่านั้น<br>หรือติดตามเราที่',
   fine:'ภาพนี้เป็นภาพจำลอง ยังไม่ได้ขาย ของจริงกว้างราว 38 มม. สูง 43 มม. ไม่รวมห่วง สีบนจอจริงอาจต่างจากนี้',
   ask:'ขอนับคนเข้าหน้านี้ด้วยคุกกี้ของ Google Analytics รูปที่คุณใส่ไม่ถูกส่งไปด้วย',yes:'ได้เลย',no:'ไม่เอา',
   edit:'แต่งรูป',edHint:'ลากมุมกรอบเพื่อหดหรือขยาย ลากรูปเพื่อเลื่อน',prev:'บนจอ 4 สี',zoom:'ซูม',light:'ความสว่าง',cancel:'ยกเลิก',use:'ใช้รูปนี้',again:'แต่งรูปอีกครั้ง',
@@ -109,6 +114,7 @@ const TX={th:{title:'ลองหมุนพวงกุญแจมุบม�
   hint:'You can try your own picture. It stays on your device and is never sent to us.',busy:'Converting your picture',done:'This is your picture on the 4-color screen. It stays on your device and is never sent to us.',
   heic:'This device can\'t open HEIC pictures. Take a screenshot of the picture and choose the screenshot instead.',bad:'This picture can\'t be opened. Take a screenshot of it and choose the screenshot instead.',
   no3d:'This device can\'t show the 3D view. Try another browser, or go straight to the survey.',go:'Tell us what you think<small>6 quick questions, in Thai</small>',
+  wl:'🔔 Tell me when pre-orders open<small>2 quick questions, in Thai</small>',wlNote:'Leave your IG or email. We only use it to tell you when pre-orders open.<br>Or follow us on Instagram',
   fine:'This is a preview, not on sale yet. The real one is about 38 mm wide and 43 mm tall, not counting the ring. Colors on the real screen may look different.',
   ask:'May we count visitors to this page with Google Analytics cookies? Pictures you add are not sent.',yes:'Sure',no:'No thanks',
   edit:'Edit picture',edHint:'Drag a corner to resize. Drag the photo to move.',prev:'On the 4-color screen',zoom:'Zoom',light:'Brightness',cancel:'Cancel',use:'Use photo',again:'Edit picture',
@@ -275,6 +281,8 @@ $('panel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
 window.claude?.hot?.snapshot?.(()=>({...st,pic:st.pic==='own'?'cat':st.pic}));
 sample(st.pic);mark();
 $('go').addEventListener('click',()=>track('open_survey'));
+$('wl').addEventListener('click',()=>track('open_waitlist'));
+$('ig').addEventListener('click',()=>track('open_instagram'));
 
 (async()=>{try{
   const [T,{RoomEnvironment},parts]=await Promise.all([import('three'),import('https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/environments/RoomEnvironment.js'),fetch('case.json').then(r=>{if(!r.ok)throw Error(r.status);return r.json()})]);
