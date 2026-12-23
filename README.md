@@ -1,9 +1,7 @@
 # มุบมิบ (MOOBMIB)
 
-หน้าโชว์มุบมิบ เลือกอารมณ์แล้วน้องพูดแทนทั้งในแชทและบนพวงกุญแจ: https://pureputthipong.github.io/moobmib/
+เว็บย้ายไปที่ https://moobmib-official.github.io/ แล้ว ไฟล์อยู่ที่ [moobmib-official/moobmib-official.github.io](https://github.com/moobmib-official/moobmib-official.github.io)
 
-ภาพจำลอง ยังไม่ได้ขาย รูปที่ใส่ในหน้านี้ไม่ถูกส่งออกจากเครื่องของผู้ใช้
-
-รูปแมวตัวอย่างมาจากชุดตัวอย่างของ scikit-image (CC0) ตัวแสดงผล 3 มิติใช้ [three.js](https://threejs.org)
+ที่นี่เหลือไว้เพื่อพาคนที่กดลิงก์เก่าไปหน้าใหม่ อย่าลบ และอย่าแก้เว็บที่นี่
 
 สงวนสิทธิ์ในชื่อ โลโก้ ตัวละคร แบบเคส และภาพดอกไม้
